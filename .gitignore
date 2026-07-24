@@ -1,0 +1,24 @@
+node_modules
+dist
+.env
+.reference-adcp
+
+# Runtime persistence data
+data/
+seller-agent/data/
+buyer-agent/data/
+
+# AI tool configs
+.claude/
+.opencode/
+opencode.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
