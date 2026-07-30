@@ -1,0 +1,82 @@
+[
+  {
+    "product_id": "premium_sports_netwo_0",
+    "name": "Sports CTV Premium",
+    "description": "Premium sports ctv inventory for sports fans 18-49.",
+    "channel": "Sports CTV",
+    "audience": "Sports fans 18-49",
+    "geo": "US national",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 15,
+        "floor_price": 12
+      }
+    ],
+    "forecast": {
+      "reach": 500000,
+      "ctr": 0.005,
+      "viewability": 0.9
+    },
+    "availability": "Available"
+  },
+  {
+    "product_id": "premium_sports_netwo_1",
+    "name": "Sports Mobile Premium",
+    "description": "Premium sports mobile inventory for sports fans 18-49.",
+    "channel": "Sports Mobile",
+    "audience": "Sports fans 18-49",
+    "geo": "US national",
+    "format_ids": [
+      "display_300x250",
+      "native"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 20,
+        "floor_price": 16
+      }
+    ],
+    "forecast": {
+      "reach": 800000,
+      "ctr": 0.006,
+      "viewability": 0.92
+    },
+    "availability": "Available"
+  },
+  {
+    "product_id": "premium_sports_netwo_2",
+    "name": "Sports Display Premium",
+    "description": "Premium sports display inventory for sports fans 18-49.",
+    "channel": "Sports Display",
+    "audience": "Sports fans 18-49",
+    "geo": "US national",
+    "format_ids": [
+      "display_300x250",
+      "native"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 25,
+        "floor_price": 20
+      }
+    ],
+    "forecast": {
+      "reach": 1100000,
+      "ctr": 0.007,
+      "viewability": 0.9400000000000001
+    },
+    "availability": "Available"
+  }
+]

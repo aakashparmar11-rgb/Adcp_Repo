@@ -23,7 +23,6 @@ import Tooltip from '@mui/material/Tooltip';
 import './style.css';
 
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
@@ -74,7 +73,8 @@ const theme = createTheme({
 });
 
 const buyerApi = 'http://localhost:4000';
-const sellerApi = 'http://localhost:4001';
+
+type SellerInfo = { url: string; products?: number; seller?: string; status: string };
 const stages = ['Discovery', 'get_products', 'Evaluation', 'Guardrail', 'Re-bid', 'Commit + Audit', 'Delivery'];
 const stageIcons = [<SearchIcon />, <MemoryIcon />, <GavelIcon />, <SecurityIcon />, <SwapHorizIcon />, <HandshakeIcon />, <LocalShippingIcon />];
 const initialBrief = 'Launch a premium running-shoe campaign for active, affluent adults aged 25–44 in major US markets. Prioritize Sports CTV and premium mid-roll video around live sports environments. The objective is awareness and strong video completion. Budget is $30,000 for August 2026.';
@@ -216,7 +216,15 @@ function App() {
   const [deliveryLoading, setDeliveryLoading] = useState(false);
   const [history, setHistory] = useState<{ brief: string; budget: number; status: string; winner?: string; cpm?: number; impressions?: number; revenue?: number; product?: string; time: string; timeline: any[] }[]>([]);
   const [expandedHistory, setExpandedHistory] = useState<number | null>(null);
+  const [sellers, setSellers] = useState<SellerInfo[]>([]);
   const seenIds = useRef(new Set<string>());
+
+  useEffect(() => {
+    fetch(`${buyerApi}/sellers`)
+      .then((r) => r.json())
+      .then((data) => setSellers(data))
+      .catch(() => setSellers([]));
+  }, []);
 
   const activeStage = useMemo(() => delivery ? 6 : result?.media_buy ? 5 : result ? 4 : -1, [result, delivery]);
   const traces = useMemo(
@@ -225,7 +233,20 @@ function App() {
   );
 
   useEffect(() => {
-    const sources = [buyerApi, sellerApi].map((base) => new EventSource(`${base}/traces/stream`));
+    const interval = setInterval(() => {
+      fetch(`${buyerApi}/sellers`)
+        .then((r) => r.json())
+        .then((data) => setSellers(data))
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const sellerUrls = sellers.filter((s) => s.status === 'online').map((s) => s.url);
+
+  useEffect(() => {
+    const bases = [buyerApi, ...sellerUrls];
+    const sources = bases.map((base) => new EventSource(`${base}/traces/stream`));
     sources.forEach((s) => {
       s.onopen = () => setLive(true);
       s.onerror = () => setLive(false);
@@ -239,7 +260,7 @@ function App() {
       };
     });
     return () => sources.forEach((s) => s.close());
-  }, []);
+  }, [sellerUrls]);
 
   async function run() {
     setBusy(true); setError(''); setResult(undefined); setDelivery(undefined); setDeliveryLoading(false);
@@ -274,7 +295,7 @@ function App() {
   }
 
   async function reset() {
-    await Promise.all([fetch(`${buyerApi}/reset`, { method: 'POST' }), fetch(`${sellerApi}/reset`, { method: 'POST' })]);
+    await Promise.all([fetch(`${buyerApi}/reset`, { method: 'POST' }), ...sellerUrls.map((api) => fetch(`${api}/reset`, { method: 'POST' }))]);
     setResult(undefined); setDelivery(undefined); setDeliveryLoading(false); setAllTraces([]); seenIds.current.clear(); setSelectedTrace(undefined); setError('');
   }
 
@@ -349,8 +370,11 @@ function App() {
                 <Stack spacing={1.5}>
                   {[
                     { label: 'Buyer Agent', port: ':4000', ok: true },
-                    { label: 'Seller Agent', port: ':4001', ok: true },
-                    { label: 'Delivery Sim', port: 'ready', ok: true },
+                    ...sellers.map((s) => ({
+                      label: s.seller || new URL(s.url).hostname + ':' + new URL(s.url).port,
+                      port: `:${new URL(s.url).port} · ${s.products ?? '?'} products`,
+                      ok: s.status === 'online',
+                    })),
                     { label: 'Trace Stream', port: live ? 'live' : 'connecting', ok: live },
                   ].map((s) => (
                     <Box key={s.label} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 0.5 }}>
@@ -502,6 +526,7 @@ function App() {
                             <Box>
                               <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{result.winner?.buyer}</Typography>
                               <Typography variant="caption" sx={{ color: '#059669' }}>won @ ${result.winner?.cpm} CPM</Typography>
+                              {result.seller && <Typography variant="caption" sx={{ display: 'block', color: '#64748b', fontSize: 10 }}>from {result.seller}</Typography>}
                             </Box>
                           </Box>
                         </CardContent>

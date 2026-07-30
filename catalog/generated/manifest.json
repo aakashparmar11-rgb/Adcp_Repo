@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Pulse Media",
+    "port": 4001,
+    "catalog_file": "/Users/aakashparmar/ADCP2/adcp-media-buying-poc/catalog/generated/seller_1_4001.json"
+  },
+  {
+    "name": "Quantum Media",
+    "port": 4002,
+    "catalog_file": "/Users/aakashparmar/ADCP2/adcp-media-buying-poc/catalog/generated/seller_2_4002.json"
+  },
+  {
+    "name": "Northline Studios",
+    "port": 4003,
+    "catalog_file": "/Users/aakashparmar/ADCP2/adcp-media-buying-poc/catalog/generated/seller_3_4003.json"
+  },
+  {
+    "name": "Bright Digital",
+    "port": 4004,
+    "catalog_file": "/Users/aakashparmar/ADCP2/adcp-media-buying-poc/catalog/generated/seller_4_4004.json"
+  }
+]

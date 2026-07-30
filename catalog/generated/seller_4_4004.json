@@ -1,0 +1,82 @@
+[
+  {
+    "product_id": "health_wellness_netw_0",
+    "name": "Health Native Premium",
+    "description": "Premium health native inventory for health-conscious adults 25-60.",
+    "channel": "Health Native",
+    "audience": "Health-conscious adults 25-60",
+    "geo": "US national",
+    "format_ids": [
+      "display_300x250",
+      "native"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 15,
+        "floor_price": 12
+      }
+    ],
+    "forecast": {
+      "reach": 500000,
+      "ctr": 0.005,
+      "viewability": 0.9
+    },
+    "availability": "Available"
+  },
+  {
+    "product_id": "health_wellness_netw_1",
+    "name": "Health Display Premium",
+    "description": "Premium health display inventory for health-conscious adults 25-60.",
+    "channel": "Health Display",
+    "audience": "Health-conscious adults 25-60",
+    "geo": "US national",
+    "format_ids": [
+      "display_300x250",
+      "native"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 20,
+        "floor_price": 16
+      }
+    ],
+    "forecast": {
+      "reach": 800000,
+      "ctr": 0.006,
+      "viewability": 0.92
+    },
+    "availability": "Available"
+  },
+  {
+    "product_id": "health_wellness_netw_2",
+    "name": "Health Audio Premium",
+    "description": "Premium health audio inventory for health-conscious adults 25-60.",
+    "channel": "Health Audio",
+    "audience": "Health-conscious adults 25-60",
+    "geo": "US national",
+    "format_ids": [
+      "audio_30s"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 25,
+        "floor_price": 20
+      }
+    ],
+    "forecast": {
+      "reach": 1100000,
+      "ctr": 0.007,
+      "viewability": 0.9400000000000001
+    },
+    "availability": "Available"
+  }
+]

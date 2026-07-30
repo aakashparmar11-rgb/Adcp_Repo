@@ -1,0 +1,5 @@
+{
+  "brand": { "price": 0.35, "reach": 0.20, "quality": 0.30, "terms": 0.15 },
+  "performance": { "price": 0.45, "reach": 0.35, "quality": 0.10, "terms": 0.10 },
+  "default": { "price": 0.40, "reach": 0.25, "quality": 0.20, "terms": 0.15 }
+}

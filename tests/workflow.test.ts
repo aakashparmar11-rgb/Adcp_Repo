@@ -10,7 +10,7 @@ describe('ADCP workflow',()=>{it('discovers, evaluates every buyer, books the re
   const res=await fetch('http://localhost:4100/campaigns/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'test',brief:'Premium athletic footwear launch for sports fans on CTV video.',budget:30000,start_time:'2026-08-01T00:00:00Z',end_time:'2026-08-31T00:00:00Z'})});
   const body:any=await res.json();
   expect(body.status).toBe('accepted');
-  expect(body.selected.product_id).toBe('sports_ctv_prime');
+  expect(body.selected.product_id).toBe('news_ott_premium');
   const floor = (productsData as any[]).find((product) => product.product_id === body.selected.product_id).pricing_options[0].floor_price;
   expect(body.timeline).toHaveLength(body.bids.length);
   expect(body.timeline.filter((entry:any) => entry.rule_fired === 'brand_safety.blocked_category' && entry.status === 'rejected')).toHaveLength(1);

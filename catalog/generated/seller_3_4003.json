@@ -1,0 +1,82 @@
+[
+  {
+    "product_id": "fashion_beauty_platf_0",
+    "name": "Fashion Display Premium",
+    "description": "Premium fashion display inventory for fashion-forward consumers 18-45.",
+    "channel": "Fashion Display",
+    "audience": "Fashion-forward consumers 18-45",
+    "geo": "US + EU",
+    "format_ids": [
+      "display_300x250",
+      "native"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 15,
+        "floor_price": 12
+      }
+    ],
+    "forecast": {
+      "reach": 500000,
+      "ctr": 0.005,
+      "viewability": 0.9
+    },
+    "availability": "Available"
+  },
+  {
+    "product_id": "fashion_beauty_platf_1",
+    "name": "Fashion Video Premium",
+    "description": "Premium fashion video inventory for fashion-forward consumers 18-45.",
+    "channel": "Fashion Video",
+    "audience": "Fashion-forward consumers 18-45",
+    "geo": "US + EU",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 20,
+        "floor_price": 16
+      }
+    ],
+    "forecast": {
+      "reach": 800000,
+      "ctr": 0.006,
+      "viewability": 0.92
+    },
+    "availability": "Available"
+  },
+  {
+    "product_id": "fashion_beauty_platf_2",
+    "name": "Fashion Native Premium",
+    "description": "Premium fashion native inventory for fashion-forward consumers 18-45.",
+    "channel": "Fashion Native",
+    "audience": "Fashion-forward consumers 18-45",
+    "geo": "US + EU",
+    "format_ids": [
+      "display_300x250",
+      "native"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 25,
+        "floor_price": 20
+      }
+    ],
+    "forecast": {
+      "reach": 1100000,
+      "ctr": 0.007,
+      "viewability": 0.9400000000000001
+    },
+    "availability": "Available"
+  }
+]

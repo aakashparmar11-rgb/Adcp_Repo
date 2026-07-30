@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import productsData from '../../catalog/products.json' with { type: 'json' };
+import { readFileSync } from 'fs';
+import { join, resolve } from 'path';
 import { id, type Audit, type BuyerBid, type PackageRequest, type Product } from '@poc/shared';
 import { auctionService } from './auctionService.js';
 import { auditService, addAudit } from './auditService.js';
@@ -68,6 +69,11 @@ Do NOT include any text before or after the JSON.`;
   }
 }
 
+export const catalogPath = process.env.CATALOG_FILE
+  ? resolve(process.env.CATALOG_FILE)
+  : join(import.meta.dirname || process.cwd(), '../../catalog/products.json');
+const productsData = JSON.parse(readFileSync(catalogPath, 'utf-8')) as Product[];
+const sellerName = process.env.SELLER_NAME || 'Local Premium Media Seller';
 export const products = productsData as Product[];
 export const audit: Audit[] = auditService;
 
@@ -87,7 +93,7 @@ export function createApp() {
   const persistedInventory = loadInventory();
   auctionService.loadInventory(persistedInventory);
 
-  app.get('/.well-known/adagents.json', (_q, r) => r.json({ adagents: [{ name: 'Local Premium Media Seller', protocol: 'adcp', endpoint: 'http://localhost:4001/adcp', capabilities: ['get_products', 'create_media_buy', 'get_media_buy_delivery', 'auction'] }] }));
+  app.get('/.well-known/adagents.json', (_q, r) => r.json({ adagents: [{ name: sellerName, protocol: 'adcp', endpoint: `http://localhost:${process.env.PORT || 4001}/adcp`, capabilities: ['get_products', 'create_media_buy', 'get_media_buy_delivery', 'auction'] }] }));
   app.get('/health', (_q, r) => r.json({ status: 'ok', agent: 'seller', products: products.length, buys: loadBuys().length, inventory: auctionService.inventory() }));
   app.get('/traces', (q, r) => r.json(traceService.list(q.query.correlation_id as string | undefined)));
   app.get('/traces/stream', (_q, r) => subscribe(r));
@@ -156,4 +162,17 @@ export function createApp() {
   });
   return app;
 }
-if (process.env.NODE_ENV !== 'test') createApp().listen(process.env.PORT || 4001, () => console.log('Seller ADCP server on :4001'));
+if (process.env.NODE_ENV !== 'test') {
+  createApp().listen(process.env.PORT || 4001, async () => {
+    console.log(`Seller ADCP server (${sellerName}) on :${process.env.PORT || 4001}`);
+    const buyerUrl = process.env.BUYER_URL || 'http://localhost:4000';
+    try {
+      await fetch(`${buyerUrl}/register`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: `http://localhost:${process.env.PORT || 4001}`, name: sellerName, catalog_file: catalogPath }),
+      });
+      console.log(`  Registered with buyer at ${buyerUrl}`);
+    } catch { console.log(`  Note: buyer at ${buyerUrl} not reachable — register manually`); }
+  });
+}
