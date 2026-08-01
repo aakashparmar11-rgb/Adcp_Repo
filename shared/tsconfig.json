@@ -1,1 +1,1 @@
-{"extends":"../tsconfig.json","compilerOptions":{"composite":true,"rootDir":"src","outDir":"dist"},"include":["src"]}
+{"extends":"../tsconfig.json","compilerOptions":{"composite":true,"rootDir":"src","outDir":"dist","ignoreDeprecations":"5.0"},"include":["src"]}

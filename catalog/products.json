@@ -1,7 +1,137 @@
 [
- {"product_id":"sports_ctv_prime","name":"Prime Sports CTV","description":"Live and highlights CTV inventory around premium sports programming.","channel":"Sports CTV","audience":"Sports fans 25-44","geo":"US metro","format_ids":["video_30s"],"delivery_type":"guaranteed","pricing_options":[{"pricing_option_id":"cpm_standard","pricing_model":"cpm","price":32,"floor_price":30}],"forecast":{"reach":850000,"ctr":0.007,"viewability":0.96},"availability":"Available"},
- {"product_id":"news_ott_premium","name":"Premium News OTT","description":"Brand-safe OTT news audience.","channel":"News OTT","audience":"Affluent news viewers","geo":"US national","format_ids":["video_15s","video_30s"],"delivery_type":"guaranteed","pricing_options":[{"pricing_option_id":"cpm_standard","pricing_model":"cpm","price":27,"floor_price":25}],"forecast":{"reach":1200000,"ctr":0.006,"viewability":0.94},"availability":"Available"},
- {"product_id":"finance_display","name":"Finance Decision Makers","description":"Premium display around market and finance content.","channel":"Premium Display","audience":"Finance audience","geo":"US national","format_ids":["display_300x250","native"],"delivery_type":"non_guaranteed","pricing_options":[{"pricing_option_id":"cpm_standard","pricing_model":"cpm","price":19,"floor_price":17}],"forecast":{"reach":1900000,"ctr":0.009,"viewability":0.91},"availability":"Available"},
- {"product_id":"retail_dooh","name":"Retail DOOH Network","description":"Retail screens near high-intent shoppers.","channel":"Retail DOOH","audience":"Retail shoppers","geo":"Top 20 US DMAs","format_ids":["dooh_10s"],"delivery_type":"guaranteed","pricing_options":[{"pricing_option_id":"cpm_standard","pricing_model":"cpm","price":24,"floor_price":22}],"forecast":{"reach":700000,"ctr":0.003,"viewability":0.99},"availability":"Available"},
- {"product_id":"audio_commute","name":"Commute Audio","description":"Streaming audio for weekday commuters.","channel":"Audio","audience":"Urban professionals","geo":"US national","format_ids":["audio_30s"],"delivery_type":"non_guaranteed","pricing_options":[{"pricing_option_id":"cpm_standard","pricing_model":"cpm","price":16,"floor_price":14}],"forecast":{"reach":1500000,"ctr":0.004,"viewability":0.98},"availability":"Available"}
+  {
+    "seller_name": "PubMatic",
+    "product_id": "sports_ctv_pubmatic",
+    "name": "PubMatic Sports CTV",
+    "description": "Premium sports CTV inventory via PubMatic OpenWrap.",
+    "channel": "Sports CTV",
+    "audience": "Sports fans 25-44",
+    "geo": "US metro",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 32,
+        "floor_price": 30
+      }
+    ],
+    "forecast": {
+      "reach": 50000000,
+      "ctr": 0.007,
+      "viewability": 0.82
+    },
+    "availability": "Available"
+  },
+  {
+    "seller_name": "Magnite",
+    "product_id": "sports_ctv_magnite",
+    "name": "Magnite Sports CTV",
+    "description": "Live and highlights CTV inventory via Magnite SpringServe.",
+    "channel": "Sports CTV",
+    "audience": "Sports fans 25-44",
+    "geo": "US metro",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 33.5,
+        "floor_price": 31
+      }
+    ],
+    "forecast": {
+      "reach": 50000000,
+      "ctr": 0.008,
+      "viewability": 0.86
+    },
+    "availability": "Available"
+  },
+  {
+    "seller_name": "Index Exchange",
+    "product_id": "sports_ctv_index",
+    "name": "Index Exchange Sports CTV",
+    "description": "Open-exchange sports CTV via Index Exchange.",
+    "channel": "Sports CTV",
+    "audience": "Sports fans 25-44",
+    "geo": "US metro",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "non_guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 30.5,
+        "floor_price": 28
+      }
+    ],
+    "forecast": {
+      "reach": 50000000,
+      "ctr": 0.006,
+      "viewability": 0.74
+    },
+    "availability": "Available"
+  },
+  {
+    "seller_name": "OpenX",
+    "product_id": "sports_ctv_openx",
+    "name": "OpenX Sports CTV",
+    "description": "Premium programmatic sports CTV via OpenX.",
+    "channel": "Sports CTV",
+    "audience": "Sports fans 25-44",
+    "geo": "US metro",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 34.5,
+        "floor_price": 32
+      }
+    ],
+    "forecast": {
+      "reach": 50000000,
+      "ctr": 0.007,
+      "viewability": 0.88
+    },
+    "availability": "Available"
+  },
+  {
+    "seller_name": "Sharethrough",
+    "product_id": "sports_ctv_sharethrough",
+    "name": "Sharethrough Sports CTV",
+    "description": "Native/video sports inventory via Sharethrough.",
+    "channel": "Sports CTV",
+    "audience": "Sports fans 25-44",
+    "geo": "US metro",
+    "format_ids": [
+      "video_30s"
+    ],
+    "delivery_type": "guaranteed",
+    "pricing_options": [
+      {
+        "pricing_option_id": "cpm_standard",
+        "pricing_model": "cpm",
+        "price": 38,
+        "floor_price": 36
+      }
+    ],
+    "forecast": {
+      "reach": 50000000,
+      "ctr": 0.005,
+      "viewability": 0.79
+    },
+    "availability": "Available"
+  }
 ]

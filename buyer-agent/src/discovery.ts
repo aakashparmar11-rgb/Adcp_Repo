@@ -1,41 +1,64 @@
-import { Mandate, SellerEndpoint, Offer, Ctx } from './types.js';
+import type { Product } from '@poc/shared';
 
-export const OFFER_WINDOW_MS = 8_000;
+export const OFFER_WINDOW_MS = Number(process.env.OFFER_WINDOW_MS || 5000);
 
-function toOffer(sellerId: string, product: any, receivedAt: number): Offer {
-  return {
-    offer_id: `${sellerId}_${product.product_id}`,
-    seller_id: sellerId,
-    product_id: product.product_id,
-    channel: product.channel.toLowerCase(),
-    cpm: product.pricing_options?.[0]?.price ?? product.cpm ?? 0,
-    available: product.forecast?.reach ?? product.available ?? 0,
-    viewability: product.forecast?.viewability ?? product.viewability ?? 0,
-    guaranteed: product.delivery_type === 'guaranteed' || product.guaranteed === true,
-    pricing_version: 1,
-    expires_at: new Date(Date.now() + 60_000).toISOString(),
-    received_at: receivedAt,
-  };
+export interface DiscoveryResult {
+  sellerUrl: string;
+  products: Product[];
+  name: string;
+  silent: boolean;
 }
 
-export async function discoverOffers(mandate: Mandate, sellers: SellerEndpoint[], ctx: Ctx): Promise<Offer[]> {
-  const startWall = ctx.now();
-  const calls = sellers.map(async (s) => {
-    try {
-      const record = await ctx.fetchAgents(s.agents_url);
-      if (!record.channels.map((c: string) => c.toLowerCase()).includes(mandate.channel.toLowerCase())) return [];
-
-      const res = await ctx.mcp.call(s.mcp_url, 'get_products', {
-        brief: mandate.brief, channel: mandate.channel,
-        flight_start: mandate.flight_start, flight_end: mandate.flight_end,
-      });
-
-      return (res.products || []).map((p: any) => toOffer(s.seller_id, p, startWall));
-    } catch {
-      return [];
-    }
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
   });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer!);
+  }
+}
 
-  const settled = await Promise.all(calls);
-  return settled.flat();
+/**
+ * Bounded discovery (B1): every seller gets exactly OFFER_WINDOW_MS to answer.
+ * A seller that hangs, errors, or returns no manifest is reported back as
+ * `silent` rather than blocking or failing the whole campaign.
+ */
+export async function discoverSellers(
+  sellerUrls: string[],
+  call: (task: string, body: unknown, correlation: string, session: string, product: string, sellerUrl?: string) => Promise<unknown>,
+  brief: string,
+  account: unknown,
+  brandInfo: unknown,
+  correlation: string,
+  session: string,
+): Promise<DiscoveryResult[]> {
+  const results = await Promise.all(sellerUrls.map(async (sellerUrl) => {
+    try {
+      const manifestRes = await withTimeout(
+        fetch(`${sellerUrl}/.well-known/adagents.json`),
+        OFFER_WINDOW_MS,
+        `${sellerUrl} manifest`,
+      );
+      const manifest = await manifestRes.json();
+      const agent = manifest.adagents?.find(
+        (c: { protocol: string; capabilities: string[] }) => c.protocol === 'adcp' && c.capabilities.includes('get_products'),
+      );
+      if (!agent) return { sellerUrl, products: [] as Product[], name: manifest.adagents?.[0]?.name || sellerUrl, silent: true };
+
+      const discovery = await withTimeout(
+        call('get_products', { buying_mode: 'brief', brief, account, brand: brandInfo }, correlation, session, 'catalog', sellerUrl),
+        OFFER_WINDOW_MS,
+        `${sellerUrl} get_products`,
+      ) as { products?: Product[] };
+
+      return { sellerUrl, products: discovery.products || [], name: manifest.adagents?.[0]?.name || sellerUrl, silent: false };
+    } catch {
+      return { sellerUrl, products: [] as Product[], name: sellerUrl, silent: true };
+    }
+  }));
+
+  return results;
 }

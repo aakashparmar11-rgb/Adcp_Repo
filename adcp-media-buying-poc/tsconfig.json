@@ -1,1 +1,0 @@
-{"files":[],"compilerOptions":{"target":"ES2022","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"esModuleInterop":true,"skipLibCheck":true,"resolveJsonModule":true,"outDir":"dist","declaration":true,"baseUrl":".","paths":{"@poc/shared":["shared/src/index.ts"]}},"references":[{"path":"shared"},{"path":"seller-agent"},{"path":"buyer-agent"},{"path":"dashboard"}]}

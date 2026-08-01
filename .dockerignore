@@ -1,0 +1,16 @@
+node_modules
+data
+dist
+var
+.git
+.github
+tests
+infra
+deploy
+*.log
+.env
+.env.*
+!.env.example
+flow_diagram.png
+flow_diagram.dot
+.DS_Store
