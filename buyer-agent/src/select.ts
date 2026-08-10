@@ -31,4 +31,38 @@ export function selectBestOffer(offers: Offer[], mandate: Mandate, now: number):
   };
 }
 
+/**
+ * One-to-many semantics (B3): the buyer compares SELLERS, not catalog rows.
+ * A seller may expose several products; we keep only its best-fit eligible
+ * offer so the ranking holds exactly one entry per seller. Sellers with zero
+ * eligible offers stay in `rejected` (one reason per seller) so the dashboard
+ * still shows them as gated out.
+ */
+export function collapsePerSeller(sel: Selection, offers: Offer[]): Selection {
+  const byId = new Map(offers.map((o) => [o.offer_id, o]));
+  const best = new Map<string, NonNullable<Selection['ranking']>[number]>();
+
+  for (const entry of sel.ranking) {
+    const cur = best.get(entry.seller_id);
+    if (!cur || entry.fit > cur.fit) best.set(entry.seller_id, entry);
+  }
+
+  const ranking = [...best.values()].sort((a, b) =>
+    b.fit - a.fit
+    || (byId.get(a.offer_id)?.cpm ?? 0) - (byId.get(b.offer_id)?.cpm ?? 0)
+    || a.seller_id.localeCompare(b.seller_id)
+  );
+
+  const seen = new Set<string>();
+  const rejected = sel.rejected.filter((r) => {
+    if (best.has(r.seller_id) || seen.has(r.seller_id)) return false;
+    seen.add(r.seller_id);
+    return true;
+  });
+
+  const winnerEntry = ranking[0];
+  const winner = winnerEntry ? byId.get(winnerEntry.offer_id) : undefined;
+  return { winner, fit: winnerEntry?.fit ?? 0, ranking, rejected };
+}
+
 

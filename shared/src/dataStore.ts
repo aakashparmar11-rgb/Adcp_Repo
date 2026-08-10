@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { isAbsolute, join } from 'path';
 
-const DATA_DIR = join(process.cwd(), 'data');
+const DATA_DIR = process.env.DATA_DIR
+  ? (isAbsolute(process.env.DATA_DIR) ? process.env.DATA_DIR : join(process.cwd(), process.env.DATA_DIR))
+  : join(process.cwd(), 'data');
 
 function ensureDir() {
   if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
@@ -25,11 +27,11 @@ function writeJson(filename: string, data: unknown): void {
 
 // Inventory
 const inventoryDefault: Record<string, number> = {
-  sports_ctv_prime: 850000,
-  news_ott_premium: 1200000,
-  finance_display: 1900000,
-  retail_dooh: 700000,
-  audio_commute: 1500000,
+  sports_ctv_pubmatic: 50_000_000,
+  sports_ctv_magnite: 50_000_000,
+  sports_ctv_index: 50_000_000,
+  sports_ctv_openx: 50_000_000,
+  sports_ctv_sharethrough: 50_000_000,
 };
 
 export function loadInventory(): Record<string, number> {

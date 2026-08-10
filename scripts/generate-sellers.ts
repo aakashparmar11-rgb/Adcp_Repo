@@ -1,14 +1,37 @@
 /**
  * Generates randomized seller catalogs using Ollama.
  * Each seller gets a unique company name, theme, and realistic ad inventory.
- * Usage: npx tsx scripts/generate-sellers.ts [count]
+ *
+ * MANDATE-AWARE: the generator takes the buyer mandate's feasible band
+ * (walkaway_cpm, target_cpm, min_viewability, channel, budget) as inputs and
+ * GUARANTEES at least one product per catalog is deliberately priced/qualified
+ * inside that band — so a demo run always has an eligible candidate to bid on.
+ *
+ * Usage: npx tsx scripts/generate-sellers.ts [count] [--walkaway 40] [--target 34]
+ *        [--min-viewability 0.70] [--channel "Sports CTV"] [--budget 30000]
  */
 import { writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
 import { join } from 'path';
 
 const ollamaUrl = process.env.OLLAMA_URL || 'http://localhost:11434';
 const ollamaModel = process.env.OLLAMA_MODEL || 'llama3.1';
-const count = parseInt(process.argv[2] || '4', 10);
+const args = process.argv.slice(2);
+const count = parseInt(args.find((a) => /^\d+$/.test(a)) || '4', 10);
+const flag = (name: string, def: number) => {
+  const i = args.indexOf(name);
+  return i >= 0 && args[i + 1] !== undefined ? Number(args[i + 1]) : def;
+};
+const stringFlag = (name: string, def: string) => {
+  const i = args.indexOf(name);
+  return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : def;
+};
+const MANDATE = {
+  channel: stringFlag('--channel', 'Sports CTV'),
+  walkaway_cpm: flag('--walkaway', 36),
+  target_cpm: flag('--target', 32),
+  min_viewability: flag('--min-viewability', 0.70),
+  budget: flag('--budget', 30000),
+};
 const outDir = join(import.meta.dirname || process.cwd(), '../catalog/generated');
 
 const SELLER_THEMES = [
@@ -50,6 +73,11 @@ Each product must have exactly:
 
 Make prices realistic for the channel type. CTV/video is premium ($25-50), display is mid ($12-25), mobile/native is lower ($8-18), audio/DOOH is varied ($10-30).
 
+AT LEAST ONE product MUST be inside this buyer mandate's feasible band:
+- channel: "${MANDATE.channel}" exactly
+- price: at or below $${MANDATE.walkaway_cpm} CPM (ideally near target $${MANDATE.target_cpm})
+- forecast.viewability: at or above ${Math.round(MANDATE.min_viewability * 100)}%
+
 Do NOT include any text before or after the JSON.
 Do NOT use markdown fences.`;
 
@@ -85,6 +113,31 @@ Do NOT use markdown fences.`;
   return generateFallback(theme);
 }
 
+/**
+ * Guarantee the catalog is mandate-aware: force the first product into the
+ * feasible band (price ≤ walkaway, viewability ≥ min, channel = mandate), so
+ * every generated catalog exposes at least one candidate a run can actually
+ * clear and book against. Everything else stays as generated.
+ */
+function constrainCatalogToMandate(catalog: unknown[]): void {
+  const target = catalog[0] as {
+    channel: string;
+    pricing_options: { price: number; floor_price: number }[];
+    forecast: { viewability: number };
+  };
+  if (!target) return;
+  const price = Number(target.pricing_options?.[0]?.price) || 0;
+  const cap = Math.max(10, MANDATE.walkaway_cpm - 1);
+  const constrainedPrice = Math.max(10, Math.min(price || cap, cap));
+  target.pricing_options[0].price = Number(constrainedPrice.toFixed(2));
+  target.pricing_options[0].floor_price = Number((constrainedPrice * 0.9).toFixed(2));
+  target.forecast.viewability = Math.max(
+    Number(target.forecast.viewability) || 0,
+    Math.min(0.99, MANDATE.min_viewability + 0.10),
+  );
+  target.channel = MANDATE.channel;
+}
+
 function generateFallback(theme: typeof SELLER_THEMES[0]): { name: string; catalog: unknown[] } {
   const names = ['Apex', 'Vertex', 'Pulse', 'Quantum', 'Cobalt', 'Silverline', 'Northline', 'Bright', 'Iron', 'Cedar'];
   const suffixes = ['Media', 'Digital', 'Networks', 'Publishing', 'Studios'];
@@ -106,7 +159,8 @@ function generateFallback(theme: typeof SELLER_THEMES[0]): { name: string; catal
 }
 
 async function main() {
-  console.log(`Generating ${count} seller catalogs using Ollama (${ollamaModel})...\n`);
+  console.log(`Generating ${count} seller catalogs using Ollama (${ollamaModel})...`);
+  console.log(`Feasible band (mandate-aware): channel="${MANDATE.channel}" price ≤ $${MANDATE.walkaway_cpm} (target $${MANDATE.target_cpm}), viewability ≥ ${MANDATE.min_viewability}\n`);
 
   // Persist with timestamp
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -122,6 +176,7 @@ async function main() {
     console.log(`[${i + 1}/${count}] ${theme.type} → port ${port}...`);
 
     const { name, catalog } = await generateCatalog(theme);
+    constrainCatalogToMandate(catalog);
     const filename = `seller_${i + 1}_${port}.json`;
     const filepath = join(runDir, filename);
     writeFileSync(filepath, JSON.stringify(catalog, null, 2));

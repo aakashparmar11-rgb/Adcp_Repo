@@ -1,1 +1,0 @@
-{"name":"seller-agent","private":true,"type":"module","scripts":{"dev":"tsx watch src/server.ts","build":"tsc -p tsconfig.json","start":"node dist/server.js"},"dependencies":{"@poc/shared":"*"}}

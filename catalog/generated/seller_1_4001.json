@@ -19,7 +19,7 @@
       }
     ],
     "forecast": {
-      "reach": 500000,
+      "reach": 50000000,
       "ctr": 0.005,
       "viewability": 0.9
     },
@@ -46,7 +46,7 @@
       }
     ],
     "forecast": {
-      "reach": 800000,
+      "reach": 50000000,
       "ctr": 0.006,
       "viewability": 0.92
     },
@@ -73,7 +73,7 @@
       }
     ],
     "forecast": {
-      "reach": 1100000,
+      "reach": 50000000,
       "ctr": 0.007,
       "viewability": 0.9400000000000001
     },

@@ -1,0 +1,10 @@
+{
+  "app": "npx tsx bin/infra.ts",
+  "watch": {
+    "include": ["bin/**", "lib/**"],
+    "exclude": ["**/node_modules"]
+  },
+  "context": {
+    "@aws-cdk/aws-ecs:enableImdsBlockingDeprecatedFeature": true
+  }
+}
