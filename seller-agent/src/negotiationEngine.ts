@@ -1,34 +1,102 @@
-import type { BidDecision, BuyerBid, Product } from '@poc/shared';
+import { Bid, BuyerProfile, Candidate, DEFAULT_PROFILE } from './domain/types.js';
+import { runGate, BookingContext } from './rules.js';
+import { score, rank, buildScoringCtx } from './scoring.js';
+import { clearingPrice } from './clearing.js';
 
-export const BLOCKED_CATEGORY = 'gambling';
+/** Seller-held profiles. Replace the Map with your persistence when ready. */
+const profiles = new Map<string, BuyerProfile>();
+export function getProfile(buyerId: string): BuyerProfile {
+  return profiles.get(buyerId) ?? DEFAULT_PROFILE(buyerId);
+}
+export function setProfile(p: BuyerProfile): void { profiles.set(p.buyer_id, p); }
+
+export type EvaluateResult = {
+  status: 'rejected' | 'countered' | 'eligible';
+  http: number;
+  rule: string;
+  reason: string;
+  counter_cpm?: number;
+  counter_impressions?: number;
+  revenue?: number;
+};
+
+/** Bidder tolerance for accepting a counter-offer (10% over implied budget). */
 export const BUYER_COUNTER_FLEXIBILITY = 0.1;
 
-export function evaluateBid(bid: BuyerBid, product: Product, available: number): BidDecision {
-  const timestamp = bid.timestamp || new Date().toISOString();
-  const base = { buyer: bid.buyer, category: bid.category, cpm: bid.cpm, impressions: bid.impressions, timestamp };
-  const floor = product.pricing_options[0].floor_price;
-  if (bid.category.toLowerCase() === BLOCKED_CATEGORY) return { ...base, status: 'rejected', http_status: 403, decision: 'Reject', rule_fired: 'brand_safety.blocked_category', reason: `${bid.category} is blocked for ${product.product_id}.` };
-  if (bid.cpm < floor) return { ...base, status: 'countered', http_status: 409, decision: 'Counter', rule_fired: 'pricing.floor_cpm', reason: `Bid CPM ${bid.cpm} is below floor CPM ${floor} for ${product.product_id}.`, counter_cpm: floor };
-  if (bid.impressions > available) return { ...base, status: 'countered', http_status: 409, decision: 'Counter', rule_fired: 'inventory.available_impressions', reason: `Requested ${bid.impressions.toLocaleString()} impressions exceeds ${available.toLocaleString()} available for ${product.product_id}.`, counter_cpm: bid.cpm };
-  return { ...base, status: 'eligible', http_status: 200, decision: 'Eligible', rule_fired: 'auction.eligible', reason: 'Passed brand safety, floor CPM, and inventory validation.', revenue: bid.cpm * bid.impressions / 1000 };
+export function evaluateBid(bid: Bid, book: BookingContext, now = Date.now()): EvaluateResult {
+  const g = runGate(bid, getProfile(bid.buyer_id), book, now);
+  if (g.kind === 'eliminate')
+    return { status: 'rejected', http: 403, rule: g.rule, reason: g.reason };
+  if (g.kind === 'counter')
+    return { status: 'countered', http: 409, rule: g.rule,
+             counter_cpm: g.counter_cpm, counter_impressions: g.counter_impressions,
+             reason: g.reason };
+  return { status: 'eligible', http: 200, rule: 'eligible',
+           reason: 'Bid cleared all seller guardrails.',
+           revenue: bid.cpm * bid.impressions / 1000 };
 }
 
-export function resolveCounter(decision: BidDecision, bid: BuyerBid, available?: number): BidDecision {
-  if (decision.status !== 'countered') return decision;
-  if (decision.rule_fired === 'inventory.available_impressions') {
-    const avail = available ?? 0;
-    if (avail <= 0) return { ...decision, status: 'walked_away', decision: 'Walk Away', rule_fired: 'buyer.insufficient_inventory', reason: `${bid.buyer} could not fill any impressions — inventory is depleted for this product.` };
-    const acceptedImpressions = Math.min(bid.impressions, avail);
-    const revenue = bid.cpm * acceptedImpressions / 1000;
-    return { ...decision, impressions: acceptedImpressions, status: 'eligible', decision: 'Accepted Partial Fill', rule_fired: 'buyer.accepts_partial_fill', reason: `${bid.buyer} accepted ${acceptedImpressions.toLocaleString()} of ${bid.impressions.toLocaleString()} requested impressions — partial fill from available inventory.`, revenue };
+export interface ResolvedCounter {
+  accepted: boolean;
+  bid?: Bid;
+  outcome: 'accepted_counter' | 'accepted_partial_fill' | 'walked_away' | 'none';
+}
+
+/**
+ * Decide what to do after the seller counters. Below-floor → accept the
+ * counter if within budget flexibility, else walk. Partial inventory →
+ * accept the reduced volume.
+ */
+export function resolveCounter(bid: Bid, r: EvaluateResult): ResolvedCounter {
+  if (r.status !== 'countered') return { accepted: true, bid, outcome: 'none' };
+
+  if (r.rule === 'R2_partial_inventory' && r.counter_impressions !== undefined) {
+    if (r.counter_impressions <= 0)
+      return { accepted: false, outcome: 'walked_away' };
+    return {
+      accepted: true,
+      bid: { ...bid, impressions: r.counter_impressions },
+      outcome: 'accepted_partial_fill',
+    };
   }
-  const impliedBudget = (bid.cpm * bid.impressions) / 1000;
-  const requiredBudget = ((decision.counter_cpm ?? bid.cpm) * bid.impressions) / 1000;
-  if (requiredBudget <= impliedBudget * (1 + BUYER_COUNTER_FLEXIBILITY)) return { ...decision, cpm: decision.counter_cpm!, status: 'eligible', decision: 'Accepted Counter', rule_fired: 'buyer.accepts_counter', reason: `${bid.buyer} accepted the counter at $${decision.counter_cpm} CPM — within budget flexibility.`, revenue: requiredBudget };
-  return { ...decision, status: 'walked_away', decision: 'Walk Away', rule_fired: 'buyer.counter_declined', reason: `${bid.buyer} declined the counter at $${decision.counter_cpm} CPM — exceeds budget flexibility.` };
+
+  if (r.rule === 'R1_floor' && r.counter_cpm !== undefined) {
+    const impliedBudget = (bid.cpm * bid.impressions) / 1000;
+    const requiredBudget = (r.counter_cpm * bid.impressions) / 1000;
+    if (requiredBudget <= impliedBudget * (1 + BUYER_COUNTER_FLEXIBILITY)) {
+      return { accepted: true, bid: { ...bid, cpm: r.counter_cpm }, outcome: 'accepted_counter' };
+    }
+    return { accepted: false, outcome: 'walked_away' };
+  }
+
+  return { accepted: false, outcome: 'walked_away' };
 }
 
-export function pickWinner(decisions: BidDecision[]) {
-  const eligible = decisions.filter((decision) => decision.status === 'eligible');
-  return eligible.sort((a, b) => (b.revenue! - a.revenue!) || Date.parse(a.timestamp) - Date.parse(b.timestamp))[0];
+/**
+ * REPLACES max-revenue selection: 7-metric yield score + minimum-winning-bid
+ * clearing. Returns the winner, the clearing price, and the full ranking.
+ */
+export function pickWinner(
+  eligible: Bid[], availableNow: number, supportedFormats: string[]
+): {
+  winner: Candidate | null;
+  clearing_cpm: number | null;
+  ranking: Candidate[];
+} {
+  if (eligible.length === 0) return { winner: null, clearing_cpm: null, ranking: [] };
+
+  const ctx = buildScoringCtx(eligible, availableNow);
+  const cands: Candidate[] = eligible.map(bid => {
+    const profile = getProfile(bid.buyer_id);
+    return { bid, profile, score: score(bid, profile, ctx, supportedFormats) };
+  });
+
+  const ranking = rank(cands);
+  const winner = ranking[0];
+  const runnerUp = ranking[1] ? ranking[1].score.total : null;
+
+  const clearing = clearingPrice(
+    { bid: winner.bid, profile: winner.profile }, runnerUp, ctx, supportedFormats);
+
+  return { winner, clearing_cpm: clearing, ranking };
 }

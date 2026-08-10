@@ -1,0 +1,24 @@
+{
+  "floor_cpm": 30.00,
+  "currency": "USD",
+  "safety_buffer_pct": 0.05,
+  "hold_ttl_ms": 600000,
+  "clearing_window_ms": 90000,
+  "price_headroom": 0.10,
+  "price_tick": 0.01,
+  "max_rounds": 3,
+  "max_concurrent_holds": 5,
+  "sov_cap": 0.98,
+  "blocked_categories": ["gambling", "adult", "tobacco"],
+  "excluded_advertisers": ["banned-advertiser.example"],
+  "exclusivity": { "auto": "apex-motors.example" },
+  "weights": {
+    "price": 0.35,
+    "revenue": 0.25,
+    "fill": 0.15,
+    "flight": 0.10,
+    "quality": 0.08,
+    "creative": 0.04,
+    "fairness": 0.03
+  }
+}

@@ -23,3 +23,8 @@ Thumbs.db
 *.swp
 *.swo
 CHANGELOG-multi-seller.md
+.env
+
+
+# Stray tmp artifacts
+var/
